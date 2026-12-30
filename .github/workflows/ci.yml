@@ -14,13 +14,26 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
+
+      # Checks against GitHub that each commit in actions.lock is the one its
+      # tag points to. Pull requests that only bump actions can merge without
+      # human review, so this has to run in the required check.
+      - name: Verify the actions lockfile
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Use the same version to regenerate the lockfile. Pick an immutable
+          # release, so that the tag cannot be moved later.
+          gh extension install github/gh-actions-lock --pin v0.5.1
+          gh actions-lock --verify --fail-on-warning
 
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
           workspaces: server
 
@@ -35,9 +48,9 @@ jobs:
       run:
         working-directory: chrome-extension
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
           cache: npm
